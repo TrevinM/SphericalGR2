@@ -28,6 +28,12 @@ void Solve_Psi(double tol_tri = 1.e-10, double tol_res = 1.e-8,
 		cout << " INFLATIONGW: Finding strong branch" << endl;
 		iter = 0;
 		psi_asym_error_init = psi_asym_error;
+		//if (psi0 < 1.005){
+		//	cout << " INFLATIONGW: Manually fixing strong branch epsilon = 0 case" << endl;
+		//	psi0 = psi0 + 1e-5;
+		//	psi_asym_error = Integrate(psi0, delta_r) - 1.0;
+		//	psi_asym_error_init = psi_asym_error;
+		//}
 		while (psi_asym_error * psi_asym_error_init > 0.0 && iter < max_it) {
 			iter++;
 			psi0_last = psi0;

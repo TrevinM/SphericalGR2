@@ -14,6 +14,9 @@ inline void LocalCosmoBonaMasso::dot_lapse(state * c, state * derivs, double t) 
       for (int j = N_g; j < N_t-N_g; j++) {
 	const double sintheta = grid->sintheta(j);
 	for (int k = N_g; k < N_p-N_g; k++) {
+	  const double Kl = c->K(i,j,k);
+	  const double psil = exp(c->phi(i,j,k));
+	  const double psim12 = pow(psil, -12);
 	  const double lapse_l = c->lapse(i,j,k);
 	  const double f = (*bonamasso_f)(lapse_l);
 	  const double shift_r = c->shift_r(i,j,k);
@@ -45,12 +48,20 @@ inline void LocalCosmoBonaMasso::dot_lapse(state * c, state * derivs, double t) 
 			}
 		}
 	  }
-	  derivs->lapse[i][j][k] = - lapse_l * lapse_l * f *
-	    ( c->K(i,j,k) + sqrt(24*PI * matter->adm_sources->rho_ADM(i,j,k)  + (3./2.) * a2))
+	  const double term = -2. * Kl * Kl / 3. + 16.*PI * matter->adm_sources->rho_ADM(i,j,k) + a2 * psim12;
+	  if (term < 0.) {
+		derivs->lapse[i][j][k] = - lapse_l * lapse_l * f *(sqrt(-term)) * 0.2
 		 + eta_KO * c->lapse.KO(i,j,k) +
-	    + shift_r * c->lapse.dr(i,j,k,shift_r) 
-	    + shift_t * c->lapse.dtheta(i,j,k,shift_t) 
-	    + shift_p * c->lapse.dphi(i,j,k,shift_p);
+	     + shift_r * c->lapse.dr(i,j,k,shift_r) 
+	     + shift_t * c->lapse.dtheta(i,j,k,shift_t) 
+	     + shift_p * c->lapse.dphi(i,j,k,shift_p);
+	  } else {
+		derivs->lapse[i][j][k] = eta_KO * c->lapse.KO(i,j,k) +
+	     + shift_r * c->lapse.dr(i,j,k,shift_r) 
+	     + shift_t * c->lapse.dtheta(i,j,k,shift_t) 
+	     + shift_p * c->lapse.dphi(i,j,k,shift_p);
+	  }
+
 		//cout << " LOCALCOSMOBONAMASSO: dot_lapse = " << derivs->lapse[i][j][k] << endl;
  	}
       }

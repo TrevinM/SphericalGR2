@@ -165,9 +165,7 @@ bool HorizonFinder::FindHorizon(int currenttimestep, Doub currenttime,
     // ... and re-compute expansion
     //
     exp = Expansion();
-    // cout << " HORIZONFINDER: expansion = " << exp << " after " << its << 
-    // " steps, with tol_exp =  " << tol_exp 
-    // << ", and with h(N_g)= " << h[N_g][N_g] << endl;
+    // cout << " HORIZONFINDER: expansion = " << exp << " after " << its << "steps" << endl;
     //	 << " (used " << num_it << " trilinos iterations)" << endl;
   }
 #else
@@ -205,6 +203,9 @@ bool HorizonFinder::FindHorizon(int currenttimestep, Doub currenttime,
     //
     // did not find horizon...
     //
+    if (h(PI/2.0,2) <= r_min) {
+      cout << " HORIZONFINDER: Horizon below minimum radius!!!" << endl;
+    }
     // cout << " HORIZONFINDER: Did not find horizon with expansion = " << exp << endl;
     return false;
   }

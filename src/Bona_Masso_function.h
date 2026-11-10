@@ -106,5 +106,4 @@ public:
   double operator()(double alpha) { return k * exp(-alpha) / alpha; };
   string Name() { return bonamasso_name.str(); };
 };
-
 #endif /* BONAMASSO_H */
