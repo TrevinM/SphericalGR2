@@ -4,7 +4,7 @@
     // Constructor
     //===============================================
     maxwell_state::maxwell_state(Grid* grid_i, dumper* dump_i, const char* name_i) :
-        grid(grid_i), dump(dump_i), name(name_i) {
+    matter_state(grid_i, dump_i, name_i) {
         N_fcts = 2;
         fct_list = new gf3d * [N_fcts];
         dump_list = new gf3d * [N_fcts];   // allow for N_fcts, but restrict loops to N_dump...
@@ -21,115 +21,14 @@
         //
         if (gf_counter != N_fcts) cerr << " WRONG FUNCTION COUNT IN MAXWELL_STATE!!! " << endl;
     };
-    //===============================================
-    // check properties
-    //===============================================
-    void maxwell_state::check_props() {
-        for (int i = 0; i < N_fcts; i++) {
-            (*fct_list)[i].constants();
-        }
-        //      (*fct_list)[i].fill_ghosts();
-    };
-    //===============================================
-    // fill ghosts
-    //===============================================
-    void maxwell_state::fill_ghosts() {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].fill_ghosts();
-    };
-    //===============================================
-    // addition
-    //===============================================
-    void maxwell_state::add(double factor, maxwell_state* rhs) {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].add(factor, rhs->fct_list[i]);
-    };
-    //===============================================
-    // addition 
-    //===============================================
-    void maxwell_state::add(maxwell_state* maxwell_state1, double factor, maxwell_state* maxwell_state2) {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].add(maxwell_state1->fct_list[i], factor, maxwell_state2->fct_list[i]);
-    };
-    //===============================================
-    // addition
-    //===============================================
-    void maxwell_state::equals(maxwell_state* rhs) {
-        for (int i = 0; i < N_fcts; i++) {
-            fct_list[i]->equals(rhs->fct_list[i]);
-        }
-    };
-    //===============================================
-    // apply characteristic outer boundaries
-    //===============================================
-    void maxwell_state::char_OB(maxwell_state* last, double dt) {
-        for (int i = 0; i < N_fcts; i++)
-            fct_list[i]->fill_outerboundary(*last->fct_list[i], dt);
-    }
-    //===============================================
-    // print list of all functions in maxwell_state
-    //===============================================
-    void maxwell_state::function_names() {
-        cout << " MAXWELL_STATE: List of all functions in maxwell_state " << name << ": " << endl;
-        for (int i = 0; i < N_fcts; i++)
-            cout << "      " << fct_list[i]->Name() << endl;
-    };
-    //===============================================
-    // return name of maxwell_state
-    //===============================================
-    const char* maxwell_state::Name() { return name; };
-    //===============================================
-    // Dump grid functions
-    //===============================================
-    void maxwell_state::dump_fcts(double time, double prop_time, int timestep,
-        const char* suffix) {
-        if (dump->time_to_dump(timestep) || strcmp(suffix, "")) {
-            cout << " MAXWELL_STATE: Dumping functions in maxwell_state "
-                << name << " at time t = " << time << endl;
-            for (int i = 0; i < N_dump; i++) {
-                dump->dump(time, prop_time, timestep, dump_list[i], suffix);
-                dump->slice(time, prop_time, timestep, dump_list[i], suffix);
-            }
-        }
-    };
-    //===============================================
-    // Find all functions to be dumped
-    //===============================================
-    int maxwell_state::assemble_dump_list(const char* dump_list_file) {
-        ifstream infile;
-        infile.open(dump_list_file);
-        if (!infile) {
-            cerr << " MAXWELL_STATE: can't oppen " << dump_list_file << " for input." << endl;
-            return 0;
-        }
-        cout << " MAXWELL_STATE: reading dump list from file " << dump_list_file << endl;
-        N_dump = 0;
-        char fct_name[64];
-        infile >> fct_name;
-        while (!infile.eof()) {
-            for (int i = 0; i < N_fcts; i++) {
-                if (!strcmp(fct_name, fct_list[i]->Name())) {
-                    cout << " ... found function name " << fct_name << endl;
-                    dump_list[N_dump] = fct_list[i]->Address();
-                    N_dump++;
-                }
-            }
-            infile >> fct_name;
-        }
-        return N_dump;
-    };
-    //===============================================
-    // Regrid
-    //===============================================
-    void maxwell_state::Regrid(VecDoub r_new) {
-        for (int i = 0; i < N_fcts; i++)
-            fct_list[i]->Regrid(r_new);
-    }
+
     //===============================================
     // Destructor
     //===============================================
     maxwell_state::~maxwell_state() {
-        delete fct_list;
-        delete dump_list;
         cout << " MAXWELL_STATE: ... closing maxwell_state " << name << "... " << endl;
     };
+
+    const char* maxwell_state::CoutName() {
+        return " MAXWELL_STATE";
+    }

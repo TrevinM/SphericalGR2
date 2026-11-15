@@ -4,9 +4,6 @@
 //
 //================================================
 
-#ifndef MATTERS_H
-#define MATTERS_H
-
 #include "Matter.h"
 #include "MATTER/DualMaxwell.h"
 #include "MATTER/Hydro.h"
@@ -14,5 +11,3 @@
 #include "MATTER/RadHydro.h"
 #include "MATTER/ScalarField.h"
 #include "MATTER/Vacuum.h"
-
-#endif

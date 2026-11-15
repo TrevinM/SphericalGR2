@@ -34,6 +34,16 @@ void ScalarField::Initialize(state* s, curvature* c, diagnostics* d) {
     sf_center_old = sf_center_new;
     sf_center_previous = sf_center_new;
 };
+
+matter_state* ScalarField::Setup(const char* name_i) {
+    return new scalar_state(grid, dump, name_i);
+}
+
+void ScalarField::Derivs(matter_state* derivs_i) {
+    assert(dynamic_cast<scalar_state*>(derivs_i) != nullptr);
+    derivs = static_cast<scalar_state*>(derivs_i);}
+
+
 //===============================================
 // Compute RHS sides for matter equations
 //===============================================
@@ -218,3 +228,4 @@ void ScalarField::ADM_Sources(state* s, curvature* c) {
     if (rho_center > rho_c_max) rho_c_max = rho_center;
     drhoddr = adm_sources->rho_ADM.ddr(N_g, N_g, N_g);
 };
+

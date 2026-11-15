@@ -250,6 +250,7 @@ public:
     //================================================
     void add(double factor, gf3d* rhs);
     void add(gf3d* term1, double factor, gf3d* term2);
+    // void equalsLC(const VecDoub& coeffs, gf3d** fct_list);
     double equals(double value);
     void equals(gf3d* rhs);
     bool IsEqualTo(gf3d* rhs);

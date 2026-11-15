@@ -56,10 +56,10 @@ endif()
 # so we make the enable of Fortran optional based on it's enable in Trilinos.
 
 # add_compile_options(-DSR)
-add_compile_options(-DFINISHCONDITION)
+# add_compile_options(-DFINISHCONDITION)
 
 # add_compile_options(-DNoEllSolver)
-add_compile_options(-DEIGHTHORDER)  
+# add_compile_options(-DEIGHTHORDER)  
 # add_compile_options(-DSIXTHORDER)  
 add_compile_options(-DEQSYMMETRY)
 add_compile_options(-fopenmp)
@@ -88,6 +88,7 @@ target_sources(SphericalGR
     ${CMAKE_CURRENT_SOURCE_DIR}/Matters.C /
     ${CMAKE_CURRENT_SOURCE_DIR}/Regrid.C
     ${CMAKE_CURRENT_SOURCE_DIR}/State.C
+    ${CMAKE_CURRENT_SOURCE_DIR}/Stepper.C
     ${CMAKE_CURRENT_SOURCE_DIR}/Tracker.C /
     ${CMAKE_CURRENT_SOURCE_DIR}/Tests.C /
 

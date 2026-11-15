@@ -6,6 +6,7 @@
 #include "Manager.h"
 #include "Container.h"
 #include "Matters.h"
+#include "Steppers.h"
 
 //===========================================
 // Constructor
@@ -45,11 +46,14 @@ Manager::Manager(int matter_type, int sigma_i, int cowling_i, double eta_i,
     //
     cout << " MANAGER: setting up states... " << endl;
     last = new state(Container::grid, Container::dump, "last");
-    derivs = new state(Container::grid, Container::dump, "derivs");
     inter = new state(Container::grid, Container::dump, "inter");
-    updates = new state(Container::grid, Container::dump, "updates");
+
+    // derivs = new state(Container::grid, Container::dump, "derivs");
+    // updates = new state(Container::grid, Container::dump, "updates");
+
     // create dump list for state last:
     last->assemble_dump_list("Dump_List");
+
     // let checkpointer know about last:
     Container::checkpoint->CollectDynVariables(last);
 
@@ -127,6 +131,12 @@ Manager::Manager(int matter_type, int sigma_i, int cowling_i, double eta_i,
         Container::waves->Initialize(constraints->psi4_Re.Address(),
             constraints->psi4_Im.Address());
     }
+
+
+    cout << " MANAGER: setting up stepper..." << endl;
+    stepper = new RK4_Full();
+
+
     N_g = inter->grid->N_ghosts();
     N_r = inter->grid->N_r_tot();
     N_t = inter->grid->N_theta_tot();
@@ -139,12 +149,12 @@ Manager::Manager(int matter_type, int sigma_i, int cowling_i, double eta_i,
 }
 
 //===========================================
-// Public Getters
+// Public Setters
 //===========================================
-double Manager::Time() { return t; }
-double Manager::Tau_C() { return tau_c; }
-double Manager::TMax() { return t_max; }
-int Manager::Step() { return step; }
+
+void Manager::Derivs(state* derivs_i) {
+    derivs = derivs_i;
+}
 
 //===========================================
 // Find time step
@@ -228,3 +238,5 @@ Manager::~Manager() {
     delete horizonfinder;
     cout << " MANAGER: Destructing manager - bye! " << endl;
 }
+
+

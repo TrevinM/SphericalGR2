@@ -1,6 +1,6 @@
 //================================================
 //
-// A quick way to include all matter types
+// A quick way to include all indata types
 //
 //================================================
 

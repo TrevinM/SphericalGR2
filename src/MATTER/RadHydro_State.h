@@ -10,10 +10,11 @@
 
 
 #include "gridfunction.h"
+#include "Matter_State.h"
 #include "Grid.h"
 #include "dumper.h"
 
-class radhydro_state {
+class radhydro_state : public matter_state {
 public:
     //
     // conserved fluid variables
@@ -34,78 +35,21 @@ public:
     // 
     gf3d D, tau, S_r, S_t, S_p;
     gf3d tau_rad, S_rad_r, S_rad_t, S_rad_p;
-    int N_fcts, N_dump;
-    gf3d** fct_list;   // list of all grid functions in radhydro_state
-    gf3d** dump_list;  // list of all grid functions to be dumped
     Grid* grid;
     dumper* dump;
-    const char* name;
-public:
+
     //===============================================
     // Constructor
     //===============================================
     radhydro_state(Grid* grid_i, dumper* dump_i, const char* name_i);
     
     //===============================================
-    // check properties
-    //===============================================
-    void check_props();
-
-    //===============================================
-    // fill ghosts
-    //===============================================
-    void fill_ghosts();
-
-    //===============================================
-    // addition
-    //===============================================
-    void add(double factor, radhydro_state* rhs);
-
-    //===============================================
-    // addition 
-    //===============================================
-    void add(radhydro_state* radhydro_state1, double factor, radhydro_state* radhydro_state2);
-
-    //===============================================
-    // equals
-    //===============================================
-    void equals(radhydro_state* rhs);
-    void equals(double number);
-    //===============================================
-    // check whether states are equal
-    //===============================================
-    bool IsEqualTo(radhydro_state* s);
-
-    //===============================================
-    // print list of all functions in radhydro_state
-    //===============================================
-    void function_names();
-
-    //===============================================
-    // return name of radhydro_state
-    //===============================================
-    const char* Name();
-
-    //===============================================
-    // Dump grid functions
-    //===============================================
-    void dump_fcts(double time = 0.0, double prop_time = 0.0, int timestep = 0,
-        const char* suffix = "");
-
-    //===============================================
-    // Find all functions to be dumped
-    //===============================================
-    int assemble_dump_list(const char* dump_list_file);
-
-    //===============================================
-    // Regrid
-    //===============================================
-    void Regrid(VecDoub r_new);
-
-    //===============================================
     // Destructor
     //===============================================
     ~radhydro_state();
+
+private:
+    const char* CoutName() override;
 
 };
 

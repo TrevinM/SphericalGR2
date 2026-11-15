@@ -3,13 +3,53 @@
 
 #include "Matter.h"
 #include "Matter_State.h"
+#include "Container.h"
 
 //================================================
 //
 // Very simple derived class: vacuum
 //
 //================================================
+
+class vacuum_state : public matter_state {
+public:
+    gf3d zeroes;
+public:
+    //===============================================
+    // Constructor
+    //===============================================
+    vacuum_state(Grid* grid_i, dumper* dump_i, const char* name_i) :
+        matter_state(grid_i, dump_i, name_i) {
+        cout << " MATTER: creating matter state for vacuum... " << endl;
+        N_fcts = 1;
+        fct_list = new gf3d * [N_fcts];
+        dump_list = new gf3d * [N_fcts];   // allow for N_fcts, but restrict loops to N_dump...
+
+        fct_list[0] = zeroes.setup(grid, 1, "zeroes", 0, -1, +1, -1);
+
+        N_dump = 0;                      // set in assemble_dump_list
+        //
+        int gf_counter = 0;
+        //
+    }
+    ~vacuum_state() {}
+
+    const char* CoutName() override {
+        return " VACUUM_STATE";
+    }
+
+    void function_names() {};
+    void check_props() {};
+    void fill_ghosts() {};
+
+};
+
+
 class Vacuum : public Matter {
+protected:
+    vacuum_state *last;
+    inline static vacuum_state *derivs = nullptr;
+    inline static vacuum_state *inter = nullptr;
 public:
     Vacuum(Grid* grid_i, dumper* dump_i, InData* indata_i, int cowling_i, Cosmology* cosmology_i) :
         Matter(grid_i, dump_i, indata_i, cowling_i, cosmology_i) {
@@ -17,6 +57,11 @@ public:
         //
         adm_sources = new ADM_Source_Terms(grid, dump, "vacuum_souces");
         adm_sources->assemble_dump_list("Dump_List");
+
+        last = new vacuum_state(Container::grid, Container::dump, "last");
+        inter = new vacuum_state(Container::grid, Container::dump, "inter");
+
+        // derivs = new vacuum_state(Container::grid, Container::dump, "derivs");
     };
     ~Vacuum() { cout << " MATTER: destructing derived class Vacuum " << endl; };
     const char* Name() { return "vacuum"; }
@@ -41,6 +86,13 @@ public:
     // Compute intermediate state (computes inter = last + dt * derivs )
     //===============================================
     void Compute_inter(double dt) {};
+
+    matter_state* Setup(const char* name_i) { return new vacuum_state(Container::grid, Container::dump, name_i); }
+    matter_state* Last() { return last; }
+    matter_state* Derivs() { return derivs; }
+    matter_state* Inter() { return inter; }
+    void Derivs(matter_state* derivs_i) {};
+
     //===============================================
     // Compute Diagnostics 
     //===============================================
@@ -50,7 +102,7 @@ public:
     //===============================================
     int Regrid(VecDoub r_new) { return 0; };
     double RegridCriterion() { return 0.0; };
-    gf3d* MatterField() { return NULL; };
+    gf3d* MatterField() { return &last->zeroes; };
     //================================================
     // Note
     //================================================
@@ -79,32 +131,6 @@ public:
         adm_sources->trace_S.equals(0.0);
     };
 };
-
-
-class vacuum_state : public matter_state {
-public:
-    gf3d e_p, a_p;    // lower phi-components of fields, rescaled
-    //===============================================
-    // Constructor
-    //===============================================
-public:
-    vacuum_state(Grid* grid_i, dumper* dump_i, const char* name_i) :
-        matter_state(grid_i, dump_i, name_i) {
-        cout << " MATTER: creating matter state for vacuum... " << endl;
-        N_fcts = 0;
-        fct_list = new gf3d * [N_fcts];
-        dump_list = new gf3d * [N_fcts];   // allow for N_fcts, but restrict loops to N_dump...
-        N_dump = 0;                      // set in assemble_dump_list
-        //
-        int gf_counter = 0;
-        //
-    }
-    ~vacuum_state() {
-    };
-};
-
-
-
 
 
 

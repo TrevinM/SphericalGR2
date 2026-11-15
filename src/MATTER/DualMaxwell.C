@@ -253,6 +253,15 @@ void DualMaxwell::Compute_inter(double dt) {
     inter->char_OB(last, dt);
 };
 
+matter_state* DualMaxwell::Setup(const char* name_i) {
+    return new dualmaxwell_state(grid, dump, name_i);
+}
+
+void DualMaxwell::Derivs(matter_state* derivs_i) {
+    assert(dynamic_cast<dualmaxwell_state*>(derivs_i) != nullptr);
+    derivs = static_cast<dualmaxwell_state*>(derivs_i);
+}
+
 //===============================================
 // Regridding etc
 //===============================================

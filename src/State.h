@@ -29,14 +29,19 @@ protected:
 
 public:
     //===============================================
-    // Constructor
+    // Constructor / Destructor
     //===============================================
     StateBase(const char* name_i);
+    virtual ~StateBase();
 
     //===============================================
     // return name of state
     //===============================================
     const char* Name();
+
+    // print list of all functions in state
+    void function_names();
+
 
     //===============================================
     // check properties
@@ -49,29 +54,25 @@ public:
     void fill_ghosts();
 
     //===============================================
-    // addition
+    // operations
     //===============================================
     void add(double factor, StateBase* rhs);
 
-    //===============================================
-    // addition 
-    //===============================================
     void add(StateBase* state1, double factor, StateBase* state2);
 
-    //===============================================
-    // equals
-    //===============================================
     void equals(StateBase* rhs);
 
-    //===============================================
-    // equals
-    //===============================================
     void equals(double number);
 
+    // void equalsLC(VecDoub coeffs, StateBase** states);
+
     //===============================================
-    // check whether states are equal
+    // checks
     //===============================================
+
     bool IsEqualTo(StateBase* s);
+
+    bool FINITE();
 
     //===============================================
     // apply characteristic outer boundaries
@@ -79,24 +80,12 @@ public:
     void char_OB(StateBase* last, double dt);
 
     //===============================================
-    // check whether functions are finite
-    //===============================================
-    bool FINITE();
-
-    //===============================================
-    // print list of all functions in state
-    //===============================================
-    void function_names();
-
-    //===============================================
     // Dump grid functions
     //===============================================
     void dump_fcts(double time = 0.0, double prop_time = 0.0, int timestep = 0,
         const char* suffix = "");
     
-    //===============================================
     // Find all functions to be dumped
-    //===============================================
     int assemble_dump_list(const char* dump_list_file);
 
     //===============================================
@@ -104,10 +93,6 @@ public:
     //===============================================
     void Regrid(VecDoub r_new);
 
-    //===============================================
-    // Destructor
-    //===============================================
-    virtual ~StateBase();
 };
 
 

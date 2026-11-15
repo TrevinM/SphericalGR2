@@ -27,6 +27,7 @@ public:
 
     // N_r, N_theta, N_phi, N_ghost
     inline static Grid* grid = nullptr;
+
     inline static Cosmology* cosmology = nullptr;
     inline static EOS* eos = nullptr;
     inline static InData* indata = nullptr;

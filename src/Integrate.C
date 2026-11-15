@@ -18,14 +18,9 @@ bool Manager::Integrate(double t_max) {
         //================================================
         // carry out one time step
         //================================================
-        if (RK_order == 4) Step_RK4(t, tau_c);
-        else if (RK_order == 3) Step_RK3(t, tau_c);
-        else if (RK_order == 2) Step_ICN(t, tau_c);
-        else {
-            cerr << " Runge Kutta integrator of order " << RK_order
-                << " is not supported! " << endl;
-            return false;
-        }
+
+        stepper->Step(t, tau_c);
+        // Step_RK4(t, tau_c);
         step++;
 
         //================================================
@@ -93,7 +88,7 @@ bool Manager::Integrate(double t_max) {
 
             //================================================
             // Compute matter diagnostics
-            //================================================ 
+            //================================================ '
             constraints->Compute_Proper_Radius(last, curve, aux, sigma);
             Container::matter->Compute_Diagnostics(last, curve);
             Container::matter->dump_fcts(t, tau_c, step);
@@ -184,7 +179,9 @@ bool Manager::Integrate(double t_max) {
             Container::matter->Compute_Diagnostics(last, curve);
             Container::matter->Note(step, t, tau_c);
             Container::tracker->Note();
+
         }
+
 
         //================================================
         // look for horizons
@@ -215,7 +212,6 @@ bool Manager::Integrate(double t_max) {
             break;
         }
 #endif
-
     }
     return true;
 }
@@ -237,20 +233,29 @@ void Manager::Step_RK4(double& t, double& tau_c) {
     updates->add(last, dt / 6.0, derivs);
     Container::matter->Update(dt / 6.0); // This only changes inter
     tau_c += inter->lapse(0.0, N_g, N_g) * dt / 6.0;
+
+
     //
     // evaluate k_2 at middle point
     // 
     inter->add(last, 0.5 * dt, derivs);
     inter->fill_ghosts();
     if (char_OB == 1) inter->char_OB(last, 0.5 * dt);
+
     curve->Update(inter); // This seems to actually change curve
+
     Container::matter->Compute_inter(0.5 * dt);
+
     Container::matter->ADM_Sources(inter, curve);
+
     Compute_RHS(t + 0.5 * dt);    // always compute derivs from inter
     Container::matter->Compute_RHS(inter, curve, t + 0.5 * dt);
+
     updates->add(dt / 3.0, derivs);
     Container::matter->Update(dt / 3.0);
     tau_c += inter->lapse(0.0, N_g, N_g) * dt / 3.0;
+
+
     //
     // evaluate k_3 at middle point
     // 
@@ -265,6 +270,8 @@ void Manager::Step_RK4(double& t, double& tau_c) {
     updates->add(dt / 3.0, derivs);
     Container::matter->Update(dt / 3.0);
     tau_c += inter->lapse(0.0, N_g, N_g) * dt / 3.0;
+
+
     //
     // evaluate k_4 at last point
     //
@@ -279,6 +286,8 @@ void Manager::Step_RK4(double& t, double& tau_c) {
     updates->add(dt / 6.0, derivs);
     Container::matter->Update(dt / 6.0);
     tau_c += inter->lapse(0.0, N_g, N_g) * dt / 6.0;
+
+
     //
     //
     // if using Lagrangian formulation, rescale metric

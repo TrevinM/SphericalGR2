@@ -929,6 +929,17 @@ void gf3d::add(gf3d* term1, double factor, gf3d* term2) {
                 v[i][j][k] = (*term1)(i, j, k) + factor * (*term2)(i, j, k);
             }
 };
+// void equalsLC(const VecDoub& coeffs, gf3d** fct_list) {
+// #pragma omp parallel for collapse(3)
+//     for (int i = 0; i < nr; i++)
+//         for (int j = 0; j < nt; j++)
+//             for (int k = 0; k < np; k++) {
+//                 v[i][j][k] = 0
+//                 for (int c = 0; c < coeffs.size(); c++)
+//                     v[i][j][k] += coeffs[c] * (*fct_list[c])(i,j,k);
+//             }
+// }
+
 double gf3d::equals(double value) {
 #pragma omp parallel for collapse(3)
     for (int i = 0; i < nr; i++)

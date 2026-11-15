@@ -247,6 +247,13 @@ public:
         inter->fill_ghosts();
         if (particles != NULL) particles->Compute_inter(dt);
     };
+
+    matter_state* Setup(const char* name_i) override;
+    matter_state* Last() override { return last; }
+    matter_state* Derivs() override { return derivs; }
+    matter_state* Inter() override { return inter; }
+    void Derivs(matter_state* derivs_i) override;
+
     //===============================================
     // Downstream boundaries for conserved quantities
     //===============================================

@@ -35,10 +35,15 @@ private:
     int char_OB;    // decides how Sommerfeld BCs are implemented
     // 0: derivatives; 1: characteristic interpolation
 public:
+
+
+
     DualMaxwell(Grid* grid_i, dumper* dump_i, InData* indata_i,
         int cowling_i, int char_OB_i, Cosmology* cosmology_i,
         Monitor* monitor_i, double eta_KO_i, CheckPoint* checkpoint_i);
+
     ~DualMaxwell();
+
     const char* Name() { return "DualMaxwell's equations"; }
 
     //================================================
@@ -49,9 +54,9 @@ public:
     //===============================================
     // Compute RHS sides for matter equations
     //===============================================
-    void Compute_RHS(state* s, curvature* c, double time = 0.0);
+    void Compute_RHS(state* s, curvature* c, double time = 0.0) override;
     void dot_a_as(dualmaxwell_state* m, state* s, double time = 0.0);
-    void dot_as(dualmaxwell_state *m, state *s, curvature *c, double time = 0.0);
+    void dot_as(dualmaxwell_state* m, state* s, curvature* c, double time = 0.0);
 
     //===============================================
     // Start and finish RK steps
@@ -68,6 +73,12 @@ public:
     // Compute intermediate state (computes inter = last + dt * derivs )
     //===============================================
     void Compute_inter(double dt);
+
+    matter_state* Setup(const char* name_i) override;
+    matter_state* Last() override { return last; }
+    matter_state* Derivs() override { return derivs; }
+    matter_state* Inter() override { return inter; }
+    void Derivs(matter_state* derivs_i) override;
 
     //===============================================
     // Regridding etc
@@ -86,7 +97,7 @@ public:
     //================================================
     void dump_fcts(double time, double prop_time, int timestep,
         const char* suffix);
-        
+
     //================================================
     // Diagnostics
     //================================================
@@ -103,7 +114,7 @@ public:
     void curl(gf3d& a_r, gf3d& a_t, gf3d& a_p,
         double& curl_a_r, double& curl_a_t, double& curl_a_p,
         int i, int j, int k, state* s);
-        
+
     //================================================
     // Compute Lie derivative of covariant vector
     //================================================  

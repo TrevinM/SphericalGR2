@@ -21,6 +21,17 @@
 #include "Grid.h"
 #include "RadHydro.h"
 #include "tensors.h"
+
+
+matter_state* RadHydro::Setup(const char* name_i) {
+    return new radhydro_state(grid, dump, name_i);
+}
+
+void RadHydro::Derivs(matter_state* derivs_i) {
+    assert(dynamic_cast<radhydro_state*>(derivs_i) != nullptr);
+    derivs = static_cast<radhydro_state*>(derivs_i);
+}
+
 //================================================
 //
 // Read input from file "RadHydro_Input"

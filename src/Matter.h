@@ -11,6 +11,7 @@
 #ifndef MATTER_H
 #define MATTER_H
 
+#include "Matter_State.h"
 #include "InData.h"
 #include "nr3.h"
 #include "gridfunction.h"
@@ -25,12 +26,11 @@
 #include <ctime>
 
 class Matter {
-public:
+public:    
     Grid* grid;
     dumper* dump;
     InData* indata;
     Cosmology* cosmology;
-    //  matter_state * m_state;
     int cowling;    // Cowling approximation 
     // (0: no, 1: fix gravity, 2: fix matter)  
     ADM_Source_Terms* adm_sources, * adm_inter;
@@ -45,6 +45,7 @@ public:
         int cowling_i, Cosmology* cosmology_i) :
         grid(grid_i), dump(dump_i), indata(indata_i), cowling(cowling_i),
         cosmology(cosmology_i) {
+        cout << " MATTER: Constructing matter" << endl;
         //
         N_g = grid->N_ghosts();
         N_r = grid->N_r_tot();
@@ -63,6 +64,7 @@ public:
     // Name
     //================================================
     virtual const char* Name() = 0;
+
     //================================================
     // Initialize
     //================================================
@@ -71,38 +73,51 @@ public:
     // Compute ADM Sources
     //================================================
     virtual void ADM_Sources(state* s, curvature* c) = 0;
-    
+
     //===============================================
     // Compute RHS sides for matter equations
     //===============================================
     virtual void Compute_RHS(state* s, curvature* c, double time = 0.0) = 0;
+
     //===============================================
     // Start and finish RK steps
     //===============================================
     virtual void Start_RK() = 0;
     virtual void Finish_RK(state* s, curvature* c, double dt) = 0;
+
     //===============================================
     // Update matter state (adds dt * derivs to update)
     //===============================================
     virtual void Update(double dt) = 0;
+
     //===============================================
     // Compute intermediate state (computes inter = last + dt * derivs )
     //===============================================
     virtual void Compute_inter(double dt) = 0;
+
+    virtual matter_state* Setup(const char* name_i) = 0;
+    virtual matter_state* Last() = 0;
+    virtual matter_state* Derivs() = 0;
+    virtual matter_state* Inter() = 0;
+    virtual void Derivs(matter_state* derivs_i) = 0;
+
     //===============================================
     // Compute Diagnostics 
     //===============================================
     virtual double Compute_Diagnostics(state* s, curvature* c) = 0;
+
     //===============================================
     // Regridding etc
     //===============================================
     virtual int Regrid(VecDoub r_new) = 0;
     virtual double RegridCriterion() = 0;
     virtual gf3d* MatterField() = 0;
+
     //================================================
     // Note
     //================================================
     virtual void Note(int time_step, double time, double tau_c) = 0;
+
     //================================================
     // dump grid functions
     //================================================

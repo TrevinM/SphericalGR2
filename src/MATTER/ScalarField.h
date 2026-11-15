@@ -4,6 +4,7 @@
 #include "Scalar_Aux.h"
 #include "Monitor.h"
 #include "CheckPoint.h"
+#include "Matter_State.h"
 
 //================================================
 //
@@ -33,9 +34,7 @@ public:
         // 
         cout << " SCALARFIELD: setting up states... " << endl;
         last = new scalar_state(grid, dump, "scalar_last");
-        derivs = new scalar_state(grid, dump, "scalar_derivs");
         inter = new scalar_state(grid, dump, "scalar_inter");
-        updates = new scalar_state(grid, dump, "scalar_updates");
         // create dump list for state last:
         last->function_names();
         last->assemble_dump_list("Dump_List");
@@ -123,6 +122,13 @@ public:
         inter->add(last, dt, derivs);
         inter->fill_ghosts();
     };
+
+    matter_state* Setup(const char* name_i) override;
+    matter_state* Last() override { return last; }
+    matter_state* Derivs() override { return derivs; }
+    matter_state* Inter() override { return inter; }
+    void Derivs(matter_state* derivs_i) override;
+
     //===============================================
     // Regridding etc
     //===============================================

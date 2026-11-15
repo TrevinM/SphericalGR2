@@ -10,6 +10,7 @@
 #include "Diagnostics.h"
 #include "HorizonFinder.h"
 #include "ConstraintSolver.h"
+#include "Stepper.h"
 
 class Manager {
 private:
@@ -29,6 +30,8 @@ private:
     //
     int steps_between_regrids, timestep_last_regrid;
     double PI;
+
+    Stepper* stepper;
 public:
 
     inline static diagnostics* constraints = nullptr;
@@ -36,6 +39,7 @@ public:
     inline static state* derivs = nullptr;
     inline static state* inter = nullptr;
     inline static state* updates = nullptr;
+
     inline static curvature* curve = nullptr;
     inline static auxiliary* aux = nullptr;
     inline static HorizonFinder* horizonfinder = nullptr;
@@ -49,12 +53,20 @@ public:
         int char_OB_i, int solve_constraints_i);
 
     //===========================================
-    // Public Getters
+    // Public Getters and Setters
     //===========================================
-    double Time();
-    double Tau_C();
-    double TMax();
-    int Step();
+    double Time() { return t; }
+    double Tau_C() { return tau_c; }
+    double TMax() { return t_max; }
+    double TimeStep() { return dt; }
+    int Step() { return step; }
+    int Sigma() { return sigma; }
+    int Char_OB() { return char_OB; }
+
+    state* Last() { return last; }
+    state* Inter() { return inter; }
+    state* Derivs() { return derivs; }
+    void Derivs(state* derivs_i);
 
     //===========================================
     // Integrate (in Integrate.C)

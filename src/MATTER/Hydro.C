@@ -20,6 +20,17 @@
 #include "Grid.h"
 #include "Hydro.h"
 #include "tensors.h"
+
+
+matter_state* Hydro::Setup(const char* name_i) {
+    return new hydro_state(grid, dump, name_i);
+}
+
+void Hydro::Derivs(matter_state* derivs_i) {
+    assert(dynamic_cast<hydro_state*>(derivs_i) != nullptr);
+    derivs = static_cast<hydro_state*>(derivs_i);
+}
+
 //================================================
 //
 // Read input from file "Hydro_Input"

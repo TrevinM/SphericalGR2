@@ -7,6 +7,17 @@
 #include "Maxwell.h"
 #include <ctime>
 #include "tensors.h"
+
+matter_state* Maxwell::Setup(const char* name_i) {
+    return new maxwell_state(grid, dump, name_i);
+}
+
+void Maxwell::Derivs(matter_state* derivs_i) {
+    assert(dynamic_cast<maxwell_state*>(derivs_i) != nullptr);
+    derivs = static_cast<maxwell_state*>(derivs_i);
+}
+
+
 //
 //================================================
 // Initialize electromagnetic fields

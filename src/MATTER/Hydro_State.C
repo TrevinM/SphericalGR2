@@ -4,7 +4,7 @@
     // Constructor
     //===============================================
     hydro_state::hydro_state(Grid* grid_i, dumper* dump_i, const char* name_i) :
-        grid(grid_i), dump(dump_i), name(name_i) {
+    matter_state(grid_i, dump_i, name_i) {
         N_fcts = 5;
         fct_list = new gf3d * [N_fcts];
         dump_list = new gf3d * [N_fcts];   // allow for N_fcts, but restrict loops to N_dump...
@@ -27,136 +27,14 @@
         //
         if (gf_counter != N_fcts) cerr << " WRONG FUNCTION COUNT IN HYDRO_STATE!!! " << endl;
     };
-    //===============================================
-    // check properties
-    //===============================================
-    void hydro_state::check_props() {
-        for (int i = 0; i < N_fcts; i++) {
-            (*fct_list)[i].constants();
-        }
-    };
-    //===============================================
-    // fill ghosts
-    //===============================================
-    void hydro_state::fill_ghosts() {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].fill_ghosts();
-    };
-    //===============================================
-    // addition
-    //===============================================
-    void hydro_state::add(double factor, hydro_state* rhs) {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].add(factor, rhs->fct_list[i]);
-    };
-    //===============================================
-    // addition 
-    //===============================================
-    void hydro_state::add(hydro_state* hydro_state1, double factor, hydro_state* hydro_state2) {
-        for (int i = 0; i < N_fcts; i++)
-            (*fct_list)[i].add(hydro_state1->fct_list[i], factor, hydro_state2->fct_list[i]);
-    };
-    //===============================================
-    // equals
-    //===============================================
-    void hydro_state::equals(hydro_state* rhs) {
-        for (int i = 0; i < N_fcts; i++) {
-            fct_list[i]->equals(rhs->fct_list[i]);
-        }
-    };
-    void hydro_state::equals(double number) {
-        for (int i = 0; i < N_fcts; i++) {
-            fct_list[i]->equals(number);
-        }
-    };
-    //===============================================
-    // check whether states are equal
-    //===============================================
-    bool hydro_state::IsEqualTo(hydro_state* s) {
-        bool fct_equal = true;
-        bool state_equal = true;
-        for (int i = 0; i < N_fcts; i++) {
-            fct_equal = fct_list[i]->IsEqualTo(s->fct_list[i]);
-            if (!fct_equal) {
-                cout << " HYDRO: Functions " << fct_list[i]->Name()
-                    << " in hydro_states "
-                    << Name() << " and " << s->Name() << " are different!" << endl;
-                state_equal = false;
-            }
-        }
-        if (state_equal == true)
-            cout << " HYDRO: hydro_states " << Name() << " and " << s->Name()
-            << " are equal! " << endl;
-        return state_equal;
-    };
-    //===============================================
-    // print list of all functions in hydro_state
-    //===============================================
-    void hydro_state::function_names() {
-        cout << " HYDRO_STATE: List of all functions in hydro_state " << name << ": " << endl;
-        for (int i = 0; i < N_fcts; i++)
-            cout << "      " << fct_list[i]->Name() << endl;
-    };
-    //===============================================
-    // return name of hydro_state
-    //===============================================
-    const char* hydro_state::Name() { return name; };
-    //===============================================
-    // Dump grid functions
-    //===============================================
-    void hydro_state::dump_fcts(double time, double prop_time, int timestep,
-        const char* suffix) {
-        if (dump->time_to_dump(timestep) || strcmp(suffix, "")) {
-            cout << " HYDRO_STATE: Dumping functions in hydro_state "
-                << name << " at time t = " << time << endl;
-            for (int i = 0; i < N_dump; i++) {
-                dump->dump(time, prop_time, timestep, dump_list[i], suffix);
-                dump->slice(time, prop_time, timestep, dump_list[i], suffix);
-            }
-        }
-    };
-    //===============================================
-    // Find all functions to be dumped
-    //===============================================
-    int hydro_state::assemble_dump_list(const char* dump_list_file) {
-        ifstream infile;
-        infile.open(dump_list_file);
-        if (!infile) {
-            cerr << " HYDRO_STATE: can't oppen " << dump_list_file << " for input." << endl;
-            return 0;
-        }
-        cout << " HYDRO_STATE: reading dump list from file " << dump_list_file << endl;
-        N_dump = 0;
-        char fct_name[64];
-        infile >> fct_name;
-        while (!infile.eof()) {
-            for (int i = 0; i < N_fcts; i++) {
-                if (!strcmp(fct_name, fct_list[i]->Name())) {
-                    cout << " ... found function name " << fct_name << endl;
-                    dump_list[N_dump] = fct_list[i]->Address();
-                    N_dump++;
-                }
-            }
-            infile >> fct_name;
-        }
-        if (N_dump > N_fcts) {
-            cerr << " HYDRO: found too many grid functions in assemble_dump_list() " << endl;
-            N_dump = N_fcts;
-        }
-        return N_dump;
-    };
-    //===============================================
-    // Regrid
-    //===============================================
-    void hydro_state::Regrid(VecDoub r_new) {
-        for (int i = 0; i < N_fcts; i++)
-            fct_list[i]->Regrid(r_new);
-    }
+
     //===============================================
     // Destructor
     //===============================================
     hydro_state::~hydro_state() {
-        delete fct_list;
-        delete dump_list;
         cout << " HYDRO_STATE: ... closing hydro_state " << name << "... " << endl;
     };
+
+    const char* hydro_state::CoutName() {
+        return " HYDRO_STATE";
+    }

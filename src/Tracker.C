@@ -56,7 +56,6 @@ void Tracker::Update() {
         rho_max = Container::matter->adm_sources->rho_ADM.max(rho_i, rho_j, rho_k);
         S_p_max = Container::matter->adm_sources->S_p.abs_max(S_p_i, S_p_j, S_p_k);
         matter_max = Container::matter->MatterField()->abs_max(matter_i, matter_j, matter_k);
-
         lapse_r = Container::grid->r(lapse_i);
         lapse_th = Container::grid->theta(lapse_j);
         rho_r = Container::grid->r(rho_i);
