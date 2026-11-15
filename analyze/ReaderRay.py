@@ -7,6 +7,8 @@ class RayReader(Reader3D):
     def __init__(self, path, var_name: str, x_var: str, x_grid, y_var: str, y_grid, z_var: str, z_grid, color=None):
         "A class used to populate "
         self._files = glob.glob(path+'/'+var_name+'_rays_*')
+        print(path+'/'+var_name+'_rays_*')
+        print(self._files)
         self._find_ghosts()
 
         super(RayReader, self).__init__(var_name, x_var, x_grid, y_var, y_grid, z_var, z_grid, color)

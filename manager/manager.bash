@@ -328,7 +328,10 @@ else
         if [[ $s -ge $start_reconverge ]]
         then
             eta_l="$(echo "scale=$s;$lower_bound/1" | bc)"
-            eta_u="$(echo "scale=$s;$eta_l+$delta" | bc)"
+
+            eta_l="$(echo "scale=$curr_precision;$eta_l/1" | bc)"
+            eta_u="$(echo "scale=$curr_precision;$eta_l+$delta" | bc)"
+            
             [[ $s -eq $start_reconverge ]] && log "Bounds: $eta_l and $eta_u"
             etas=("${etas[@]}" $eta_l)
             etas=("${etas[@]}" $eta_u)

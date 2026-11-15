@@ -11,12 +11,9 @@ def PATH(test):
 
 #The test directories to read from
 TESTS = [
-    # 'Conv_OD_256_32',
-    # 'Conv_OD_384_48',
-    # 'Conv_OD_512_64',
-    # 'Conv_OD_768_96',
-    # 'Conv_OD_1024_128',
-    'New_Grid'
+    'RK_6SR_128',
+    'RK_6SR_256',
+    'RK_6SR_384'
 ]
 
 #The dump function name to be read.
@@ -28,13 +25,13 @@ READ_VALUE = 'a_p'
 FILE_TYPE = 'rays'
 
 #Limits of the plot
-XLIMITS = [30,50]
+XLIMITS = None
 YLIMITS = None
 
 #Whether or not to plut each function
-PLOT_NUMERICAL = False
-PLOT_ANALYTICAL = False
-PLOT_AUXILIARY = True
+PLOT_NUMERICAL = True
+PLOT_ANALYTICAL = True
+PLOT_AUXILIARY = False
 
 #A list of function(s) for each test the takes arguments (r, theta, time)
 #Not required if PLOT_ANALYTICAL is set to False
@@ -49,13 +46,16 @@ ANALYTICAL = [
 #A list of function(s) that takes arguments (numerical, analytical)
 #Only works if there is an analytical function
 #Not required if PLOT_AUXILIARY is set to False
+# AUXILIARY = [
+#     lambda num, an: (num - an),
+#     lambda num, an: 64 * (num - an),
+#     lambda num, an: 11.390625 * 64 * (num - an),
+# ]
+
 AUXILIARY = [
     lambda num, an: (num - an),
-    lambda num, an: 5.0625 * (num - an),
     lambda num, an: 16 * (num - an),
-    lambda num, an: 5.0625 * 16 * (num - an),
-    lambda num, an: 16 * 16 * (num - an),
-
+    lambda num, an: 5.6205 * 16 * (num - an),
 ]
 
 # AUXILIARY = [
@@ -70,7 +70,7 @@ AUXILIARY = [
 #HORIZONTAL: 'r', 'theta', or 't'
 #HORIZONTAL_GRID: range of gridpoint(s) or None to get all available
 HORIZONTAL = 'r'
-HORIZONTAL_GRID = range(0,256)
+HORIZONTAL_GRID = range(0,128)
 
 #Plot multiple different lines in the same plot
 #SERIES: 'r', 'theta', or 't'
@@ -82,7 +82,7 @@ SERIES_GRID = [1]
 #MOVIE: 'r', 'theta', or 't'
 #MOVIE_GRID: list containing animation gridpoint(s) or None to get all available
 MOVIE = 't'
-MOVIE_GRID = range(500,700)
+MOVIE_GRID = [2]
 MOVIE_PLOT = None
 
 #initialize list
@@ -160,9 +160,9 @@ if all(length == movie_length[0] for length in movie_length):
         else:
             break
     if plot_active:
-        plt.show()
+        plt.savefig("a_p5.png")
 else:
     print("Movie length mismatch !!!!!")
-
+plt.show()
 print("Deleting Readers")
 del readers

@@ -5,22 +5,28 @@ do
     if [[ $line != \#* ]]
     then
         mon_split=( $line )
+        eta=${mon_split[7]}
+        t=${mon_split[0]}
+
+        #Wait to t=2 before checking results
+        if [[ 1 -eq "$(echo "$t > 2" | bc)" ]]
+        then
+
+            #Scientific Notation Check
+            if [[ $eta = -*e* || $eta = *e-* ]]
+            then
+                eta=0
+            elif [[ $eta = *e+* ]]
+            then
+                eta=1000
+            fi
+
+            if [[ 1 -eq "$(echo "$eta > 0.75" | bc)" ]]
+            then
+                echo 1
+            fi
+        fi
     fi
 done < **/*.mon
-eta=${mon_split[7]}
 
-#Scientific Notation Check
-if [[ $eta = -*e* || $eta = *e-* ]]
-then
-    eta=0
-elif [[ $eta = e*+* ]]
-then
-    eta=1000
-fi
-
-if [[ 1 -eq "$(echo "$eta > 0.75" | bc)" ]]
-then
-    echo 1
-else
-    echo 0
-fi
+echo 0
